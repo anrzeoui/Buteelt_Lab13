@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>📚 Mini Library</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand">📚 Mini Library</div>
+    <div class="nav-links">
+      <button class="nav-btn active" onclick="showPage('dashboard')">Dashboard</button>
+      <button class="nav-btn" onclick="showPage('books')">Номууд</button>
+      <button class="nav-btn" onclick="showPage('members')">Гишүүд</button>
+      <button class="nav-btn" onclick="showPage('loans')">Зээл</button>
+    </div>
+  </nav>
+
+  <!-- DASHBOARD -->
+  <div id="page-dashboard" class="page active">
+    <div class="page-header">
+      <h1>Dashboard</h1>
+      <p>Номын сангийн ерөнхий байдал</p>
+    </div>
+    <div class="stats-grid" id="stats-grid">
+      <div class="stat-card" id="stat-books">
+        <div class="stat-icon">📖</div>
+        <div class="stat-value">—</div>
+        <div class="stat-label">Нийт ном</div>
+      </div>
+      <div class="stat-card" id="stat-members">
+        <div class="stat-icon">👥</div>
+        <div class="stat-value">—</div>
+        <div class="stat-label">Гишүүд</div>
+      </div>
+      <div class="stat-card" id="stat-active">
+        <div class="stat-icon">📋</div>
+        <div class="stat-value">—</div>
+        <div class="stat-label">Идэвхтэй зээл</div>
+      </div>
+      <div class="stat-card overdue" id="stat-overdue">
+        <div class="stat-icon">⚠️</div>
+        <div class="stat-value">—</div>
+        <div class="stat-label">Хоцорсон зээл</div>
+      </div>
+    </div>
+    <div class="recent-loans">
+      <h2>Сүүлийн зээлүүд</h2>
+      <div id="recent-loans-list"></div>
+    </div>
+  </div>
+
+  <!-- BOOKS -->
+  <div id="page-books" class="page">
+    <div class="page-header">
+      <h1>Номын бүртгэл</h1>
+      <button class="btn btn-primary" onclick="openModal('book-modal')">+ Ном нэмэх</button>
+    </div>
+    <div class="search-bar">
+      <input type="text" id="book-search" placeholder="Нэр, зохиогчоор хайх..." oninput="searchBooks()">
+    </div>
+    <div id="books-list" class="cards-grid"></div>
+  </div>
+
+  <!-- MEMBERS -->
+  <div id="page-members" class="page">
+    <div class="page-header">
+      <h1>Гишүүний бүртгэл</h1>
+      <button class="btn btn-primary" onclick="openModal('member-modal')">+ Гишүүн нэмэх</button>
+    </div>
+    <div class="search-bar">
+      <input type="text" id="member-search" placeholder="Нэр, и-мэйлээр хайх..." oninput="searchMembers()">
+    </div>
+    <div id="members-list" class="cards-grid"></div>
+  </div>
+
+  <!-- LOANS -->
+  <div id="page-loans" class="page">
+    <div class="page-header">
+      <h1>Зээлийн бүртгэл</h1>
+      <button class="btn btn-primary" onclick="openModal('loan-modal')">+ Зээлдүүлэх</button>
+    </div>
+    <div class="filter-bar">
+      <button class="filter-btn active" onclick="filterLoans('')">Бүгд</button>
+      <button class="filter-btn" onclick="filterLoans('active')">Идэвхтэй</button>
+      <button class="filter-btn" onclick="filterLoans('overdue')">Хоцорсон</button>
+      <button class="filter-btn" onclick="filterLoans('returned')">Буцаасан</button>
+    </div>
+    <div id="loans-list" class="loans-table"></div>
+  </div>
+
+  <!-- MODALS -->
+  <div id="book-modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="book-modal-title">Ном нэмэх</h2>
+        <button class="modal-close" onclick="closeModal('book-modal')">✕</button>
+      </div>
+      <form id="book-form" onsubmit="submitBook(event)">
+        <input type="hidden" id="book-id">
+        <div class="form-group">
+          <label>Номын нэр *</label>
+          <input type="text" id="book-title" required placeholder="Жишээ: Хар харанхуй">
+        </div>
+        <div class="form-group">
+          <label>Зохиогч *</label>
+          <input type="text" id="book-author" required placeholder="Жишээ: Д. Нацагдорж">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>ISBN</label>
+            <input type="text" id="book-isbn" placeholder="978-...">
+          </div>
+          <div class="form-group">
+            <label>Жанр</label>
+            <input type="text" id="book-genre" placeholder="Уран зохиол">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Хэвлэгдсэн он</label>
+            <input type="number" id="book-year" min="1000" max="2025" placeholder="2024">
+          </div>
+          <div class="form-group">
+            <label>Ширхэг *</label>
+            <input type="number" id="book-copies" min="1" value="1" required>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('book-modal')">Болих</button>
+          <button type="submit" class="btn btn-primary">Хадгалах</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="member-modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="member-modal-title">Гишүүн нэмэх</h2>
+        <button class="modal-close" onclick="closeModal('member-modal')">✕</button>
+      </div>
+      <form id="member-form" onsubmit="submitMember(event)">
+        <input type="hidden" id="member-id">
+        <div class="form-group">
+          <label>Нэр *</label>
+          <input type="text" id="member-name" required placeholder="Овог Нэр">
+        </div>
+        <div class="form-group">
+          <label>И-мэйл *</label>
+          <input type="email" id="member-email" required placeholder="email@example.com">
+        </div>
+        <div class="form-group">
+          <label>Утас</label>
+          <input type="text" id="member-phone" placeholder="99001122">
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('member-modal')">Болих</button>
+          <button type="submit" class="btn btn-primary">Хадгалах</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="loan-modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Ном зээлдүүлэх</h2>
+        <button class="modal-close" onclick="closeModal('loan-modal')">✕</button>
+      </div>
+      <form id="loan-form" onsubmit="submitLoan(event)">
+        <div class="form-group">
+          <label>Ном *</label>
+          <select id="loan-book" required>
+            <option value="">— Ном сонгох —</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Гишүүн *</label>
+          <select id="loan-member" required>
+            <option value="">— Гишүүн сонгох —</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Буцаах огноо *</label>
+          <input type="date" id="loan-duedate" required>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('loan-modal')">Болих</button>
+          <button type="submit" class="btn btn-primary">Зээлдүүлэх</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>

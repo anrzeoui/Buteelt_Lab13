@@ -1,0 +1,278 @@
+openapi: 3.0.3
+info:
+  title: Mini Library API
+  description: Номын сангийн удирдлагын REST API
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:3000/api
+    description: Development server
+
+tags:
+  - name: Books
+    description: Номын бүртгэл
+  - name: Members
+    description: Гишүүний бүртгэл
+  - name: Loans
+    description: Зээлийн удирдлага
+  - name: Dashboard
+    description: Статистик
+
+paths:
+  /books:
+    get:
+      tags: [Books]
+      summary: Бүх ном жагсаах
+      parameters:
+        - in: query
+          name: search
+          schema: { type: string }
+          description: Нэр, зохиогчоор хайх
+        - in: query
+          name: genre
+          schema: { type: string }
+        - in: query
+          name: page
+          schema: { type: integer, default: 1 }
+        - in: query
+          name: limit
+          schema: { type: integer, default: 20 }
+      responses:
+        '200':
+          description: Амжилттай
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookList'
+
+    post:
+      tags: [Books]
+      summary: Ном нэмэх
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookInput'
+      responses:
+        '201':
+          description: Нэмэгдлээ
+        '400':
+          description: Validation алдаа
+
+  /books/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: string }
+        description: MongoDB ObjectId
+
+    get:
+      tags: [Books]
+      summary: Нэг ном авах
+      responses:
+        '200':
+          description: Амжилттай
+        '404':
+          description: Олдсонгүй
+
+    put:
+      tags: [Books]
+      summary: Ном засах
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookInput'
+      responses:
+        '200':
+          description: Шинэчлэгдлээ
+        '404':
+          description: Олдсонгүй
+
+    delete:
+      tags: [Books]
+      summary: Ном устгах
+      responses:
+        '200':
+          description: Устгагдлаа
+        '400':
+          description: Зээлд гарсан ном устгаж болохгүй
+        '404':
+          description: Олдсонгүй
+
+  /members:
+    get:
+      tags: [Members]
+      summary: Бүх гишүүн
+      parameters:
+        - in: query
+          name: search
+          schema: { type: string }
+      responses:
+        '200':
+          description: Амжилттай
+
+    post:
+      tags: [Members]
+      summary: Гишүүн нэмэх
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MemberInput'
+      responses:
+        '201':
+          description: Нэмэгдлээ
+        '400':
+          description: Давхардсан и-мэйл
+
+  /members/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: string }
+    get:
+      tags: [Members]
+      summary: Нэг гишүүн
+      responses:
+        '200':
+          description: Амжилттай
+        '404':
+          description: Олдсонгүй
+    put:
+      tags: [Members]
+      summary: Гишүүн засах
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MemberInput'
+      responses:
+        '200':
+          description: Шинэчлэгдлээ
+    delete:
+      tags: [Members]
+      summary: Гишүүн устгах
+      responses:
+        '200':
+          description: Устгагдлаа
+        '400':
+          description: Идэвхтэй зээлтэй гишүүн устгаж болохгүй
+
+  /loans:
+    get:
+      tags: [Loans]
+      summary: Зээлүүд
+      parameters:
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [active, returned, overdue]
+      responses:
+        '200':
+          description: Амжилттай
+
+    post:
+      tags: [Loans]
+      summary: Ном зээлдүүлэх
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoanInput'
+      responses:
+        '201':
+          description: Зээлдүүллээ
+        '400':
+          description: Боломжит хувь байхгүй
+
+  /loans/{id}/return:
+    put:
+      tags: [Loans]
+      summary: Ном буцаах
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Буцаагдлаа
+        '400':
+          description: Аль хэдийн буцаасан
+
+  /dashboard:
+    get:
+      tags: [Dashboard]
+      summary: Статистик мэдээлэл
+      responses:
+        '200':
+          description: Амжилттай
+          content:
+            application/json:
+              example:
+                success: true
+                data:
+                  totalBooks: 42
+                  totalMembers: 15
+                  activeLoans: 8
+                  overdueLoans: 2
+                  recentLoans: []
+
+components:
+  schemas:
+    BookInput:
+      type: object
+      required: [title, author]
+      properties:
+        title: { type: string, maxLength: 200 }
+        author: { type: string, maxLength: 100 }
+        isbn: { type: string }
+        genre: { type: string }
+        publishedYear: { type: integer }
+        totalCopies: { type: integer, minimum: 1, default: 1 }
+
+    BookList:
+      type: object
+      properties:
+        success: { type: boolean }
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Book'
+        pagination:
+          type: object
+
+    Book:
+      allOf:
+        - $ref: '#/components/schemas/BookInput'
+        - type: object
+          properties:
+            _id: { type: string }
+            availableCopies: { type: integer }
+            createdAt: { type: string, format: date-time }
+            updatedAt: { type: string, format: date-time }
+
+    MemberInput:
+      type: object
+      required: [name, email]
+      properties:
+        name: { type: string }
+        email: { type: string, format: email }
+        phone: { type: string }
+
+    LoanInput:
+      type: object
+      required: [book, member, dueDate]
+      properties:
+        book: { type: string, description: Book ObjectId }
+        member: { type: string, description: Member ObjectId }
+        dueDate: { type: string, format: date-time }
