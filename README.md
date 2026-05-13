@@ -45,3 +45,5 @@ partB/src/
 ├── public/     # HTML/CSS/JS frontend
 └── app.js      # Express app
 ```
+## Old repo screenchot
+<img width="894" height="288" alt="Screenshot 2026-05-12 111835" src="https://github.com/user-attachments/assets/f22fb7cf-cd56-402f-b593-20a72f9756d0" />
